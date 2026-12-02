@@ -1,5 +1,12 @@
 import { Counter, CurrencyIcon, Tab } from '@krgaa/react-developer-burger-ui-components';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useDrag } from 'react-dnd';
+
+import { selectIngredientCounts } from '@services/burger-constructor/constructor-slice';
+import { useAppDispatch, useAppSelector } from '@services/hooks';
+import { selectIngredient } from '@services/ingredient-details/ingredient-details-slice';
+import { selectIngredients } from '@services/ingredients/ingredients-slice';
+import { CATALOG_INGREDIENT } from '@utils/constants';
 
 import type { TIngredient } from '@utils/types';
 
@@ -11,18 +18,60 @@ const categories = [
   { type: 'main', title: 'Начинки' },
 ];
 
-type TBurgerIngredientsProps = {
-  ingredients: TIngredient[];
-  onIngredientClick: (ingredient: TIngredient) => void;
+const IngredientCard = ({
+  ingredient,
+}: {
+  ingredient: TIngredient;
+}): React.JSX.Element => {
+  const dispatch = useAppDispatch();
+  const count = useAppSelector(
+    (state) => selectIngredientCounts(state)[ingredient._id] ?? 0
+  );
+  const [, drag] = useDrag(
+    () => ({ type: CATALOG_INGREDIENT, item: ingredient }),
+    [ingredient]
+  );
+
+  const connectCard = useCallback(
+    (element: HTMLButtonElement | null): void => {
+      drag(element);
+    },
+    [drag]
+  );
+
+  return (
+    <button
+      ref={connectCard}
+      type="button"
+      className={styles.card}
+      aria-label={`Подробнее: ${ingredient.name}`}
+      onClick={() => {
+        dispatch(selectIngredient(ingredient));
+      }}
+    >
+      {count > 0 && <Counter count={count} size="default" />}
+      <img
+        className={styles.image}
+        src={ingredient.image}
+        alt={ingredient.name}
+        width={240}
+        height={120}
+        draggable={false}
+      />
+      <span className={`${styles.price} text text_type_digits-default mt-2 mb-2`}>
+        {ingredient.price}
+        <CurrencyIcon type="primary" />
+      </span>
+      <span className="text text_type_main-default">{ingredient.name}</span>
+    </button>
+  );
 };
 
-export const BurgerIngredients = ({
-  ingredients,
-  onIngredientClick,
-}: TBurgerIngredientsProps): React.JSX.Element => {
+export const BurgerIngredients = (): React.JSX.Element => {
+  const ingredients = useAppSelector(selectIngredients);
   const [activeTab, setActiveTab] = useState('bun');
   const scrollRef = useRef<HTMLDivElement>(null);
-  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const headingRefs = useRef<Record<string, HTMLHeadingElement | null>>({});
 
   const ingredientGroups = useMemo(
     () =>
@@ -33,22 +82,19 @@ export const BurgerIngredients = ({
     [ingredients]
   );
 
-  const selectedBun = ingredientGroups[0].items[0];
-
   const selectCategory = useCallback((type: string): void => {
     const container = scrollRef.current;
-    const section = sectionRefs.current[type];
+    const heading = headingRefs.current[type];
 
-    if (container && section) {
+    if (container && heading) {
       container.scrollTo({
         top:
-          section.getBoundingClientRect().top -
+          heading.getBoundingClientRect().top -
           container.getBoundingClientRect().top +
           container.scrollTop,
         behavior: 'smooth',
       });
     }
-    setActiveTab(type);
   }, []);
 
   const updateActiveTab = useCallback((): void => {
@@ -56,15 +102,20 @@ export const BurgerIngredients = ({
     if (!container) return;
 
     const top = container.getBoundingClientRect().top;
-    let current = categories[0].type;
+    let closestType = categories[0].type;
+    let closestDistance = Infinity;
 
     for (const { type } of categories) {
-      const section = sectionRefs.current[type];
-      if (section && section.getBoundingClientRect().top <= top + 48) {
-        current = type;
+      const heading = headingRefs.current[type];
+      if (!heading) continue;
+
+      const distance = Math.abs(heading.getBoundingClientRect().top - top);
+      if (distance < closestDistance) {
+        closestType = type;
+        closestDistance = distance;
       }
     }
-    setActiveTab(current);
+    setActiveTab(closestType);
   }, []);
 
   return (
@@ -88,51 +139,22 @@ export const BurgerIngredients = ({
         aria-label="Список ингредиентов"
       >
         {ingredientGroups.map(({ type, title, items }) => (
-          <section
-            key={type}
-            ref={(element) => {
-              sectionRefs.current[type] = element;
-            }}
-            aria-labelledby={`category-${type}`}
-            className="mb-10"
-          >
-            <h2 id={`category-${type}`} className="text text_type_main-medium mb-6">
+          <section key={type} aria-labelledby={`category-${type}`} className="mb-10">
+            <h2
+              ref={(element) => {
+                headingRefs.current[type] = element;
+              }}
+              id={`category-${type}`}
+              className="text text_type_main-medium mb-6"
+            >
               {title}
             </h2>
             <ul className={`${styles.cards} pl-4 pr-4`}>
-              {items.map((ingredient) => {
-                const count =
-                  type === 'bun' ? (ingredient._id === selectedBun?._id ? 2 : 0) : 1;
-
-                return (
-                  <li key={ingredient._id}>
-                    <button
-                      type="button"
-                      className={styles.card}
-                      aria-label={`Подробнее: ${ingredient.name}`}
-                      onClick={() => {
-                        onIngredientClick(ingredient);
-                      }}
-                    >
-                      {count > 0 && <Counter count={count} size="default" />}
-                      <img
-                        className={styles.image}
-                        src={ingredient.image}
-                        alt={ingredient.name}
-                        width={240}
-                        height={120}
-                      />
-                      <p
-                        className={`${styles.price} text text_type_digits-default mt-2 mb-2`}
-                      >
-                        {ingredient.price}
-                        <CurrencyIcon type="primary" />
-                      </p>
-                      <p className="text text_type_main-default">{ingredient.name}</p>
-                    </button>
-                  </li>
-                );
-              })}
+              {items.map((ingredient) => (
+                <li key={ingredient._id}>
+                  <IngredientCard ingredient={ingredient} />
+                </li>
+              ))}
             </ul>
           </section>
         ))}

@@ -73,3 +73,42 @@
 .element {
   background-color: var(--background);
 }
+
+.placeholder {
+  display: grid;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 80px;
+  padding: 8px 24px;
+  color: var(--text-inactive-color);
+  text-align: center;
+  background-color: var(--background);
+  border-radius: 40px;
+  place-items: center;
+}
+
+.placeholder_top {
+  border-radius: 88px 88px 40px 40px;
+}
+
+.placeholder_bottom {
+  border-radius: 40px 40px 88px 88px;
+}
+
+.drop_target {
+  outline: 2px solid var(--colors-interface-accent);
+  outline-offset: -2px;
+}
+
+.stack,
+.row {
+  border-radius: 16px;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.row[draggable='true'] {
+  cursor: grab;
+}
