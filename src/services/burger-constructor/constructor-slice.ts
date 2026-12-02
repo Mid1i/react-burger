@@ -20,6 +20,7 @@ export const constructorSlice = createSlice({
   name: 'burgerConstructor',
   initialState,
   reducers: {
+    clearConstructor: () => initialState,
     addIngredient: {
       prepare(ingredient: TIngredient): { payload: TConstructorIngredient } {
         return { payload: { ...ingredient, key: nanoid() } };
@@ -67,7 +68,7 @@ export const constructorSlice = createSlice({
   },
 });
 
-export const { addIngredient, removeIngredient, moveIngredient } =
+export const { addIngredient, clearConstructor, removeIngredient, moveIngredient } =
   constructorSlice.actions;
 
 export const { selectBurgerConstructor, selectIngredientCounts, selectBurgerTotal } =

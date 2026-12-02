@@ -2,21 +2,28 @@ import { API_BASE_URL } from '@utils/constants';
 
 import type { TIngredient, TOrder } from '@utils/types';
 
+const checkResponse = async <T>(response: Response): Promise<T> => {
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  const result = (await response.json()) as (T & { success?: boolean }) | null;
+  if (result?.success !== true) {
+    throw new Error('The API reported an unsuccessful request');
+  }
+
+  return result;
+};
+
 type TIngredientsResponse = {
-  success: boolean;
   data: TIngredient[];
 };
 
 export const getIngredients = async (signal?: AbortSignal): Promise<TIngredient[]> => {
   const response = await fetch(`${API_BASE_URL}/ingredients`, { signal });
+  const result = await checkResponse<TIngredientsResponse>(response);
 
-  if (!response.ok) {
-    throw new Error(`Failed to load ingredients: ${response.status}`);
-  }
-
-  const result = (await response.json()) as TIngredientsResponse;
-
-  if (!result.success || !Array.isArray(result.data)) {
+  if (!Array.isArray(result.data)) {
     throw new Error('The API did not return ingredients');
   }
 
@@ -24,7 +31,6 @@ export const getIngredients = async (signal?: AbortSignal): Promise<TIngredient[
 };
 
 type TOrderResponse = {
-  success?: boolean;
   order?: TOrder;
 };
 
@@ -39,13 +45,8 @@ export const postOrder = async (
     signal,
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to place order: ${response.status}`);
-  }
-
-  const result = (await response.json()) as TOrderResponse;
-  const order = result?.order;
-  if (!result?.success || !order || !Number.isInteger(order.number)) {
+  const { order } = await checkResponse<TOrderResponse>(response);
+  if (!order || !Number.isInteger(order.number)) {
     throw new Error('The API did not return an order number');
   }
 

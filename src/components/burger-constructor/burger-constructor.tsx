@@ -11,6 +11,7 @@ import { Modal } from '@components/modal/modal';
 import { OrderDetails } from '@components/order-details/order-details';
 import {
   addIngredient,
+  clearConstructor,
   moveIngredient,
   removeIngredient,
   selectBurgerConstructor,
@@ -133,6 +134,7 @@ export const BurgerConstructor = (): React.JSX.Element => {
   );
 
   const closeOrderDetails = useCallback((): void => {
+    dispatch(clearConstructor());
     dispatch(clearOrder());
   }, [dispatch]);
 
