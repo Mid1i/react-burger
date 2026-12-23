@@ -16,3 +16,20 @@ export type TIngredient = {
 export type TOrder = {
   number: number;
 };
+
+export type TUser = {
+  email: string;
+  name: string;
+};
+
+export type TLogin = {
+  email: string;
+  password: string;
+};
+
+export type TRegistration = TLogin & { name: string };
+
+export type TTokens = {
+  accessToken: string;
+  refreshToken: string;
+};

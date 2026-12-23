@@ -1,0 +1,49 @@
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  box-sizing: border-box;
+  width: min(100% - 32px, 480px);
+  padding: clamp(80px, 18vh, 180px) 0 40px;
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: min(100%, 480px);
+  margin-top: 24px;
+}
+
+.form > div {
+  max-width: 100%;
+}
+
+.form [class~='input__container'],
+.form [class~='input_size_default'] {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 80px;
+  color: var(--text-inactive-color);
+}
+
+.footer a {
+  color: var(--colors-interface-accent);
+  text-decoration: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--colors-interface-error);
+  overflow-wrap: anywhere;
+}

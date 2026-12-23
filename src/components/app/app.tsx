@@ -1,70 +1,77 @@
-import { Preloader } from '@krgaa/react-developer-burger-ui-components';
 import { useCallback, useEffect } from 'react';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 import { AppHeader } from '@components/app-header/app-header';
-import { BurgerConstructor } from '@components/burger-constructor/burger-constructor';
-import { BurgerIngredients } from '@components/burger-ingredients/burger-ingredients';
-import { IngredientDetails } from '@components/ingredient-details/ingredient-details';
-import { Modal } from '@components/modal/modal';
-import { useAppDispatch, useAppSelector } from '@services/hooks';
+import { ProtectedRoute } from '@components/protected-route/protected-route';
+import { ForgotPasswordPage } from '@pages/auth/forgot-password-page';
+import { LoginPage } from '@pages/auth/login-page';
+import { RegisterPage } from '@pages/auth/register-page';
+import { ResetPasswordPage } from '@pages/auth/reset-password-page';
+import { FeedPage } from '@pages/feed/feed-page';
+import { Home } from '@pages/home/home';
+import { IngredientPage } from '@pages/ingredient-page/ingredient-page';
+import { NotFoundPage } from '@pages/not-found/not-found-page';
 import {
-  clearSelectedIngredient,
-  selectViewedIngredient,
-} from '@services/ingredient-details/ingredient-details-slice';
+  ProfileLayout,
+  ProfileOrderPage,
+  ProfilePage,
+} from '@pages/profile/profile-page';
+import { checkAuth } from '@services/auth/auth-actions';
+import { useAppDispatch } from '@services/hooks';
 import { fetchIngredients } from '@services/ingredients/ingredients-actions';
-import {
-  selectIngredientsError,
-  selectIngredientsStatus,
-} from '@services/ingredients/ingredients-slice';
+
+import type { Location } from 'react-router-dom';
 
 import styles from './app.module.css';
 
 export const App = (): React.JSX.Element => {
   const dispatch = useAppDispatch();
-  const status = useAppSelector(selectIngredientsStatus);
-  const error = useAppSelector(selectIngredientsError);
-  const selectedIngredient = useAppSelector(selectViewedIngredient);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const background = location.pathname.startsWith('/ingredients/')
+    ? (location.state as { background?: Location } | null)?.background
+    : undefined;
 
   useEffect(() => {
     const request = dispatch(fetchIngredients());
-
+    void dispatch(checkAuth());
     return (): void => {
       request.abort();
     };
   }, [dispatch]);
 
   const closeIngredientDetails = useCallback((): void => {
-    dispatch(clearSelectedIngredient());
-  }, [dispatch]);
+    void navigate(-1);
+  }, [navigate]);
 
   return (
     <div className={styles.app}>
       <AppHeader />
-      <main className={styles.main}>
-        <h1 className="text text_type_main-large mt-10 mb-5">Соберите бургер</h1>
-        {error ? (
-          <p className={`${styles.status} text text_type_main-default`} role="alert">
-            {error}
-          </p>
-        ) : status === 'succeeded' ? (
-          <div className={styles.columns}>
-            <BurgerIngredients />
-            <BurgerConstructor />
-          </div>
-        ) : (
-          <div
-            className={styles.status}
-            role="status"
-            aria-label="Загрузка ингредиентов"
-          >
-            <Preloader />
-          </div>
-        )}
-      </main>
-      {selectedIngredient && (
-        <Modal title="Детали ингредиента" onClose={closeIngredientDetails}>
-          <IngredientDetails ingredient={selectedIngredient} />
-        </Modal>
+      <Routes location={background ?? location}>
+        <Route path="/" element={<Home />} />
+        <Route path="/ingredients/:id" element={<IngredientPage />} />
+        <Route path="/feed" element={<FeedPage />} />
+        <Route element={<ProtectedRoute onlyGuest />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfileLayout />}>
+            <Route index element={<ProfilePage />} />
+            <Route path="orders" element={<ProfileOrderPage />} />
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      {background && (
+        <Routes>
+          <Route
+            path="/ingredients/:id"
+            element={<IngredientPage onClose={closeIngredientDetails} />}
+          />
+        </Routes>
       )}
     </div>
   );
