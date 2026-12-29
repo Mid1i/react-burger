@@ -1,6 +1,7 @@
 import { Counter, CurrencyIcon, Tab } from '@krgaa/react-developer-burger-ui-components';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useDrag } from 'react-dnd';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { selectIngredientCounts } from '@services/burger-constructor/constructor-slice';
 import { useAppDispatch, useAppSelector } from '@services/hooks';
@@ -24,6 +25,8 @@ const IngredientCard = ({
   ingredient: TIngredient;
 }): React.JSX.Element => {
   const dispatch = useAppDispatch();
+  const location = useLocation();
+  const navigate = useNavigate();
   const count = useAppSelector(
     (state) => selectIngredientCounts(state)[ingredient._id] ?? 0
   );
@@ -47,6 +50,9 @@ const IngredientCard = ({
       aria-label={`Подробнее: ${ingredient.name}`}
       onClick={() => {
         dispatch(selectIngredient(ingredient));
+        void navigate(`/ingredients/${ingredient._id}`, {
+          state: { background: location },
+        });
       }}
     >
       {count > 0 && <Counter count={count} size="default" />}

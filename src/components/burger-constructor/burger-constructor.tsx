@@ -6,9 +6,11 @@ import {
 } from '@krgaa/react-developer-burger-ui-components';
 import { useCallback } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { Modal } from '@components/modal/modal';
 import { OrderDetails } from '@components/order-details/order-details';
+import { selectAuthChecked, selectUser } from '@services/auth/auth-slice';
 import {
   addIngredient,
   clearConstructor,
@@ -97,6 +99,10 @@ export const BurgerConstructor = (): React.JSX.Element => {
   const dispatch = useAppDispatch();
 
   const { bun, ingredients } = useAppSelector(selectBurgerConstructor);
+  const user = useAppSelector(selectUser);
+  const authChecked = useAppSelector(selectAuthChecked);
+  const navigate = useNavigate();
+  const location = useLocation();
   const { order, status, error } = useAppSelector(selectOrderState);
   const viewedIngredient = useAppSelector(selectViewedIngredient);
 
@@ -212,8 +218,12 @@ export const BurgerConstructor = (): React.JSX.Element => {
           htmlType="button"
           type="primary"
           size="large"
-          disabled={!bun || isOrdering}
+          disabled={!bun || isOrdering || !authChecked}
           onClick={() => {
+            if (!user) {
+              void navigate('/login', { state: { from: location } });
+              return;
+            }
             void dispatch(createOrder());
           }}
         >

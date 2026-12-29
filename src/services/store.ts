@@ -1,5 +1,6 @@
 import { combineSlices, configureStore } from '@reduxjs/toolkit';
 
+import { authSlice } from '@services/auth/auth-slice';
 import { constructorSlice } from '@services/burger-constructor/constructor-slice';
 import { ingredientDetailsSlice } from '@services/ingredient-details/ingredient-details-slice';
 import { ingredientsSlice } from '@services/ingredients/ingredients-slice';
@@ -9,7 +10,8 @@ const rootReducer = combineSlices(
   ingredientsSlice,
   constructorSlice,
   ingredientDetailsSlice,
-  orderSlice
+  orderSlice,
+  authSlice
 );
 
 export const store = configureStore({
