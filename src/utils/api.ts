@@ -176,3 +176,12 @@ export const resetPassword = (
   token: string
 ): Promise<{ message: string }> =>
   request('/password-reset/reset', jsonOptions('POST', { password, token }));
+
+export const renewAccessToken = async (): Promise<string> =>
+  (await refreshTokens()).accessToken;
+
+export const getOrderByNumber = (
+  number: number,
+  signal: AbortSignal
+): Promise<{ orders: unknown[] }> =>
+  request<{ orders: unknown[] }>(`/orders/${number}`, { signal });
