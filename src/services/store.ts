@@ -6,16 +6,21 @@ import { ingredientDetailsSlice } from '@services/ingredient-details/ingredient-
 import { ingredientsSlice } from '@services/ingredients/ingredients-slice';
 import { orderSlice } from '@services/order/order-slice';
 
+import { feed, historyFeed, publicSocket, personalSocket } from './feed/feed';
+
 const rootReducer = combineSlices(
   ingredientsSlice,
   constructorSlice,
   ingredientDetailsSlice,
   orderSlice,
-  authSlice
+  authSlice,
+  feed,
+  historyFeed
 );
 
 export const store = configureStore({
   reducer: rootReducer,
+  middleware: (defaults) => defaults().concat(publicSocket, personalSocket),
   devTools: import.meta.env.DEV,
 });
 

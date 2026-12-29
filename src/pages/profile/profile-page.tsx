@@ -5,7 +5,7 @@ import {
   PasswordInput,
 } from '@krgaa/react-developer-burger-ui-components';
 import { useRef, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import { useFormRequest } from '@pages/auth/use-form-request';
 import { logoutUser, saveUser } from '@services/auth/auth-actions';
@@ -17,6 +17,7 @@ import type { TUser } from '@utils/types';
 import styles from './profile.module.css';
 
 export const ProfileLayout = (): React.JSX.Element => {
+  const orders = useLocation().pathname.startsWith('/profile/orders');
   const dispatch = useAppDispatch();
   const { pending, error, run } = useFormRequest();
 
@@ -56,7 +57,9 @@ export const ProfileLayout = (): React.JSX.Element => {
           </p>
         )}
         <p className="text text_type_main-default text_color_inactive mt-20">
-          В этом разделе вы можете изменить свои персональные данные
+          {orders
+            ? 'В этом разделе вы можете просмотреть свою историю заказов'
+            : 'В этом разделе вы можете изменить свои персональные данные'}
         </p>
       </aside>
       <Outlet />
@@ -148,12 +151,3 @@ export const ProfilePage = (): React.JSX.Element | null => {
   const user = useAppSelector(selectUser);
   return user ? <ProfileForm user={user} /> : null;
 };
-
-export const ProfileOrderPage = (): React.JSX.Element => (
-  <section className={styles.orders}>
-    <h1 className="text text_type_main-medium">История заказов</h1>
-    <p className="text text_type_main-default text_color_inactive mt-4">
-      Страница находится в разработке
-    </p>
-  </section>
-);
